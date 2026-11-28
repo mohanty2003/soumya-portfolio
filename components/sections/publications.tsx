@@ -1,33 +1,26 @@
 'use client';
 
 import * as React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Search,
-  FileText,
-  BookOpen,
-  ExternalLink,
-  Copy,
-  Check,
-  Heart,
-  Filter,
-} from 'lucide-react';
-import { Reveal, SectionHeading } from '@/components/reveal';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
-} from '@/components/ui/tabs';
+import { ExternalLink, Copy, Check, Search } from 'lucide-react';
+import { SectionHeading } from '@/components/reveal';
 import { publications, type Publication } from '@/lib/data';
 import { cn } from '@/lib/utils';
 
-function PublicationCard({ pub }: { pub: Publication }) {
+function formatAuthors(authors: string) {
+  const parts = authors.split(/(S\. R\. Mohanty)/g);
+  return parts.map((part, i) =>
+    part === 'S. R. Mohanty' ? (
+      <strong key={i} className="font-semibold text-foreground">
+        {part}
+      </strong>
+    ) : (
+      <span key={i}>{part}</span>
+    )
+  );
+}
+
+function PublicationEntry({ pub }: { pub: Publication }) {
   const [copied, setCopied] = React.useState(false);
-  const [fav, setFav] = React.useState(false);
 
   const copyCitation = () => {
     navigator.clipboard.writeText(pub.citation);
@@ -36,202 +29,142 @@ function PublicationCard({ pub }: { pub: Publication }) {
   };
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.3 }}
-    >
-      <Card className="group glass-card rounded-2xl p-5 hover:border-primary/30 transition-all hover:shadow-lg">
-        <div className="flex items-start gap-4">
-          <div className="hidden sm:grid h-11 w-11 shrink-0 rounded-xl bg-primary/10 place-items-center group-hover:bg-primary/15 transition-colors">
-            {pub.type === 'journal' ? (
-              <BookOpen className="h-5 w-5 text-primary" />
+    <article className="py-5 first:pt-2 last:pb-0 grid sm:grid-cols-[84px_1fr] gap-2 sm:gap-6 items-start">
+      {/* Large serif year */}
+      <div className="flex sm:flex-col items-center sm:items-start justify-between gap-2">
+        <span className="font-display text-2xl sm:text-[1.75rem] leading-none tabular-nums gradient-text">
+          {pub.year}
+        </span>
+        <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.04] border border-border/60 text-muted-foreground">
+          {pub.type}
+        </span>
+      </div>
+
+      {/* Title, authors, venue, actions */}
+      <div className="min-w-0">
+        <h3 className="font-display text-base sm:text-lg font-normal text-foreground leading-snug">
+          {pub.title}
+        </h3>
+        <p className="text-xs sm:text-sm text-muted-foreground mt-1.5">
+          {formatAuthors(pub.authors)}
+        </p>
+        <p className="text-xs sm:text-sm italic text-muted-foreground/75 mt-0.5">
+          {pub.venue}
+        </p>
+
+        <div className="flex flex-wrap items-center gap-4 mt-2.5">
+          <a
+            href={`https://doi.org/${pub.doi}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          >
+            <ExternalLink className="h-3 w-3" />
+            Read the paper
+          </a>
+          <button
+            onClick={copyCitation}
+            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {copied ? (
+              <>
+                <Check className="h-3 w-3 text-mint" />
+                <span className="text-mint">Citation copied</span>
+              </>
             ) : (
-              <FileText className="h-5 w-5 text-primary" />
+              <>
+                <Copy className="h-3 w-3" />
+                Copy citation
+              </>
             )}
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="font-display font-semibold text-[15px] leading-snug text-pretty">
-                {pub.title}
-              </h3>
-              <button
-                onClick={() => setFav((v) => !v)}
-                className="shrink-0 text-muted-foreground hover:text-primary transition-colors"
-                aria-label="Favorite"
-              >
-                <Heart className={cn('h-4 w-4', fav && 'fill-primary text-primary')} />
-              </button>
-            </div>
-
-            <p className="text-sm text-muted-foreground mt-1.5">{pub.authors}</p>
-
-            <div className="flex flex-wrap items-center gap-2 mt-3">
-              <span className="text-xs font-medium text-primary bg-primary/10 rounded-full px-2.5 py-1">
-                {pub.venue}
-              </span>
-              <span className="text-xs text-muted-foreground">{pub.year}</span>
-            </div>
-
-            <div className="flex flex-wrap gap-2 mt-4">
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 rounded-full text-xs"
-                asChild
-              >
-                <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="h-3.5 w-3.5 mr-1" />
-                  DOI
-                </a>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 rounded-full text-xs"
-                onClick={copyCitation}
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 mr-1 text-green-500" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5 mr-1" />
-                    Cite
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
+          </button>
         </div>
-      </Card>
-    </motion.div>
+      </div>
+    </article>
   );
 }
 
+type TabType = 'all' | 'journal' | 'conference';
+
 export function Publications() {
+  const [tab, setTab] = React.useState<TabType>('all');
   const [query, setQuery] = React.useState('');
-  const [year, setYear] = React.useState('all');
-  const [venue, setVenue] = React.useState('all');
 
-  const years = React.useMemo(
-    () => Array.from(new Set(publications.map((p) => p.year))).sort((a, b) => b - a),
-    []
-  );
-  const venues = React.useMemo(
-    () => Array.from(new Set(publications.map((p) => p.venue))).sort(),
-    []
-  );
-
-  const filter = (list: Publication[]) =>
-    list.filter((p) => {
+  const filtered = React.useMemo(() => {
+    let list = [...publications].sort((a, b) => b.year - a.year);
+    if (tab !== 'all') list = list.filter((p) => p.type === tab);
+    if (query.trim()) {
       const q = query.toLowerCase();
-      const matchesQuery =
-        !q ||
-        p.title.toLowerCase().includes(q) ||
-        p.authors.toLowerCase().includes(q) ||
-        p.venue.toLowerCase().includes(q);
-      const matchesYear = year === 'all' || p.year === Number(year);
-      const matchesVenue = venue === 'all' || p.venue === venue;
-      return matchesQuery && matchesYear && matchesVenue;
-    });
+      list = list.filter(
+        (p) =>
+          p.title.toLowerCase().includes(q) ||
+          p.authors.toLowerCase().includes(q) ||
+          p.venue.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [tab, query]);
 
-  const journals = filter(publications.filter((p) => p.type === 'journal'));
-  const conferences = filter(publications.filter((p) => p.type === 'conference'));
+  const counts = {
+    all: publications.length,
+    journal: publications.filter((p) => p.type === 'journal').length,
+    conference: publications.filter((p) => p.type === 'conference').length,
+  };
 
-  const FilterBar = () => (
-    <div className="flex flex-col sm:flex-row gap-3 mb-6">
-      <div className="relative flex-1">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Search publications..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="pl-9 rounded-full bg-card/50"
-        />
-      </div>
-      <select
-        value={year}
-        onChange={(e) => setYear(e.target.value)}
-        className="rounded-full bg-card/50 border border-input px-4 py-2 text-sm h-10 cursor-pointer"
-      >
-        <option value="all">All Years</option>
-        {years.map((y) => (
-          <option key={y} value={y}>{y}</option>
-        ))}
-      </select>
-      <select
-        value={venue}
-        onChange={(e) => setVenue(e.target.value)}
-        className="rounded-full bg-card/50 border border-input px-4 py-2 text-sm h-10 cursor-pointer max-w-[200px]"
-      >
-        <option value="all">All Venues</option>
-        {venues.map((v) => (
-          <option key={v} value={v}>{v}</option>
-        ))}
-      </select>
-    </div>
-  );
-
-  const Empty = () => (
-    <div className="text-center py-16 text-muted-foreground">
-      <Filter className="h-8 w-8 mx-auto mb-3 opacity-50" />
-      <p className="text-sm">No publications match your filters.</p>
-    </div>
-  );
+  const tabs: { key: TabType; label: string }[] = [
+    { key: 'all', label: `All (${counts.all})` },
+    { key: 'journal', label: `Journals (${counts.journal})` },
+    { key: 'conference', label: `Conferences (${counts.conference})` },
+  ];
 
   return (
-    <section id="publications" className="relative py-24 sm:py-32">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionHeading
-          eyebrow="Publications"
-          title="Peer-Reviewed Research Output"
-          subtitle="Journal articles and conference papers advancing cryogenic engineering and thermal sciences."
-        />
+    <section id="publications">
+      <SectionHeading
+        eyebrow="Publications"
+        title="Peer-Reviewed Research Output"
+        subtitle="Journal articles and conference proceedings in cryogenic engineering and thermal sciences."
+      />
 
-        <Reveal>
-          <Tabs defaultValue="journal" className="w-full">
-            <div className="flex justify-center mb-8">
-              <TabsList className="rounded-full p-1">
-                <TabsTrigger value="journal" className="rounded-full px-5">
-                  Journal ({publications.filter((p) => p.type === 'journal').length})
-                </TabsTrigger>
-                <TabsTrigger value="conference" className="rounded-full px-5">
-                  Conference ({publications.filter((p) => p.type === 'conference').length})
-                </TabsTrigger>
-              </TabsList>
-            </div>
+      {/* Filter & Search bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-border/50">
+        <div className="flex flex-wrap gap-1.5">
+          {tabs.map((t) => (
+            <button
+              key={t.key}
+              onClick={() => setTab(t.key)}
+              className={cn(
+                'px-3.5 py-1.5 rounded-full text-xs font-medium transition-all border',
+                tab === t.key
+                  ? 'bg-primary/15 text-primary border-primary/35'
+                  : 'bg-white/[0.03] text-muted-foreground border-border/60 hover:text-foreground'
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
 
-            <TabsContent value="journal">
-              <FilterBar />
-              <motion.div layout className="grid gap-4">
-                <AnimatePresence mode="popLayout">
-                  {journals.map((p) => (
-                    <PublicationCard key={p.doi} pub={p} />
-                  ))}
-                </AnimatePresence>
-              </motion.div>
-              {journals.length === 0 && <Empty />}
-            </TabsContent>
+        <div className="relative w-full sm:w-60">
+          <Search className="h-3.5 w-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="search"
+            placeholder="Filter by title, venue…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="w-full text-xs bg-black/25 border border-border/70 rounded-full pl-8 pr-3.5 py-2 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50"
+          />
+        </div>
+      </div>
 
-            <TabsContent value="conference">
-              <FilterBar />
-              <motion.div layout className="grid gap-4">
-                <AnimatePresence mode="popLayout">
-                  {conferences.map((p) => (
-                    <PublicationCard key={p.doi} pub={p} />
-                  ))}
-                </AnimatePresence>
-              </motion.div>
-              {conferences.length === 0 && <Empty />}
-            </TabsContent>
-          </Tabs>
-        </Reveal>
+      {/* Publications List */}
+      <div className="divide-y divide-border/50">
+        {filtered.length > 0 ? (
+          filtered.map((pub) => <PublicationEntry key={pub.doi} pub={pub} />)
+        ) : (
+          <p className="text-center text-muted-foreground py-12 text-sm">
+            No publications match your search.
+          </p>
+        )}
       </div>
     </section>
   );

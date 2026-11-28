@@ -1,36 +1,49 @@
 'use client';
 
-import { Users } from 'lucide-react';
-import { Reveal, SectionHeading, StaggerGroup, StaggerItem } from '@/components/reveal';
-import { Card } from '@/components/ui/card';
+import * as React from 'react';
+import { Award } from 'lucide-react';
+import { SectionHeading } from '@/components/reveal';
 import { workshops } from '@/lib/data';
 
 export function Workshops() {
   return (
-    <section id="workshops" className="relative py-24 sm:py-32">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionHeading
-          eyebrow="Workshops"
-          title="Professional Development"
-          subtitle="Training programs and workshops attended to strengthen research and technical skills."
-        />
+    <section id="workshops">
+      <SectionHeading
+        eyebrow="Workshops & FDPs"
+        title="Training & Certifications"
+        subtitle="Specialized workshops, technical training programs, and faculty development courses attended."
+      />
 
-        <StaggerGroup className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {workshops.map((w) => (
-            <StaggerItem key={w.title}>
-              <Card className="group glass-card rounded-2xl p-5 h-full text-center hover:border-primary/30 transition-all hover:-translate-y-1 hover:shadow-lg">
-                <div className="h-12 w-12 mx-auto rounded-xl bg-primary/10 grid place-items-center mb-4 group-hover:bg-primary/15 group-hover:scale-110 transition-all">
-                  <Users className="h-6 w-6 text-primary" />
-                </div>
-                <h3 className="font-display font-semibold text-base mb-1.5">{w.title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{w.host}</p>
-                <span className="inline-block mt-3 text-xs font-medium text-primary rounded-full bg-primary/10 px-2.5 py-1">
-                  {w.year}
-                </span>
-              </Card>
-            </StaggerItem>
-          ))}
-        </StaggerGroup>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-2 gap-4">
+        {workshops.map((w) => (
+          <div
+            key={w.title}
+            className="relative overflow-hidden rounded-2xl bg-black/25 border border-border/70 p-5 sm:p-6 hover:border-primary/40 transition-all group"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 100% 0%, hsl(215 75% 62% / 0.08), transparent 55%)',
+            }}
+          >
+            {/* Subtle decorative ring in top-right */}
+            <div className="pointer-events-none absolute -top-8 -right-8 h-24 w-24 rounded-full border border-primary/10" />
+
+            <div className="flex items-start justify-between gap-4">
+              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-primary/20 to-mint/20 border border-primary/30 grid place-items-center shrink-0">
+                <Award className="h-4 w-4 text-primary" />
+              </div>
+              <span className="text-xs font-semibold text-warm tabular-nums px-2.5 py-0.5 rounded-full bg-warm/10 border border-warm/25">
+                {w.year}
+              </span>
+            </div>
+
+            <h3 className="font-display text-lg text-foreground mt-4 leading-snug">
+              {w.title}
+            </h3>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+              {w.host}
+            </p>
+          </div>
+        ))}
       </div>
     </section>
   );

@@ -1,109 +1,158 @@
 'use client';
 
-import { motion, useScroll, useTransform } from 'framer-motion';
 import * as React from 'react';
-import { GraduationCap, BookOpen, Award } from 'lucide-react';
-import { Reveal, SectionHeading } from '@/components/reveal';
-import { Card } from '@/components/ui/card';
-import { education } from '@/lib/data';
+import { GraduationCap, Award, Briefcase } from 'lucide-react';
+import { SectionHeading } from '@/components/reveal';
+import { education, experience, achievements } from '@/lib/data';
 
 export function Education() {
-  const ref = React.useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start center', 'end center'],
-  });
-  const lineHeight = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
-
   return (
-    <section id="education" className="relative py-24 sm:py-32">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+    <section id="academics" className="space-y-10">
+      <div>
         <SectionHeading
-          eyebrow="Education"
-          title="Academic Timeline"
-          subtitle="A progression through mechanical and thermal engineering toward cryogenic research."
+          eyebrow="Academics"
+          title="Academic Journey"
+          subtitle="Progression through mechanical and thermal engineering toward doctoral research in cryogenics."
         />
 
-        <div ref={ref} className="relative max-w-3xl mx-auto">
-          {/* Track */}
-          <div className="absolute left-4 sm:left-1/2 top-0 -translate-x-1/2 w-px h-full bg-border" />
-          <motion.div
-            style={{ height: lineHeight }}
-            className="absolute left-4 sm:left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-primary to-primary/30"
-          />
+        {/* 3-stage Education Progression */}
+        <div className="grid md:grid-cols-3 gap-4">
+          {education.map((edu, i) => (
+            <div
+              key={edu.degree}
+              className="rounded-2xl bg-black/25 border border-border/70 p-5 flex flex-col justify-between hover:border-primary/40 transition-all relative overflow-hidden"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary bg-primary/10 border border-primary/25 px-2.5 py-0.5 rounded-full">
+                    <GraduationCap className="h-3.5 w-3.5" />
+                    {edu.degree}
+                  </span>
+                  <span className="text-xs text-warm font-medium tabular-nums">
+                    {edu.period}
+                  </span>
+                </div>
 
-          <div className="space-y-10">
-            {education.map((edu, i) => {
-              const isLeft = i % 2 === 0;
-              return (
-                <Reveal key={edu.degree} delay={i * 0.05}>
-                  <div className={`relative flex ${isLeft ? 'sm:justify-start' : 'sm:justify-end'} pl-12 sm:pl-0`}>
-                    {/* Node */}
-                    <div className="absolute left-4 sm:left-1/2 -translate-x-1/2 top-2 z-10">
-                      <div className="h-8 w-8 rounded-full bg-card border-2 border-primary grid place-items-center shadow-md">
-                        <GraduationCap className="h-4 w-4 text-primary" />
-                      </div>
-                    </div>
+                <h3 className="font-display text-lg text-foreground leading-snug">
+                  {edu.field}
+                </h3>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {edu.institution}
+                </p>
 
-                    <Card className={`glass-card rounded-2xl p-5 sm:p-6 w-full sm:max-w-[calc(50%-2.5rem)] hover:border-primary/30 transition-colors`}>
-                      <div className="flex items-start justify-between gap-3 mb-3">
-                        <div>
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary mb-1.5">
-                            <Award className="h-3.5 w-3.5" />
-                            {edu.degree}
-                          </span>
-                          <h3 className="font-display font-semibold text-lg leading-tight">{edu.field}</h3>
-                          <p className="text-sm text-muted-foreground mt-0.5">{edu.institution}</p>
-                        </div>
-                        <span className="text-xs font-medium text-muted-foreground whitespace-nowrap rounded-full bg-secondary px-2.5 py-1">
-                          {edu.period}
-                        </span>
-                      </div>
+                {edu.detail && (
+                  <p className="text-xs mt-3 text-muted-foreground">
+                    {edu.detail.label}:{' '}
+                    <span className="text-mint font-semibold">{edu.detail.value}</span>
+                  </p>
+                )}
 
-                      {edu.detail && (
-                        <div className="mt-3 flex items-center gap-2 text-sm">
-                          <span className="text-muted-foreground">{edu.detail.label}:</span>
-                          <span className="font-semibold text-primary">{edu.detail.value}</span>
-                        </div>
-                      )}
+                {edu.thesis && (
+                  <p className="mt-3 text-xs text-muted-foreground leading-relaxed border-l-2 border-primary/30 pl-2.5 italic">
+                    “{edu.thesis}”
+                  </p>
+                )}
 
-                      {edu.thesis && (
-                        <div className="mt-3 rounded-lg bg-secondary/60 p-3">
-                          <p className="text-xs font-medium text-muted-foreground mb-1 flex items-center gap-1.5">
-                            <BookOpen className="h-3.5 w-3.5" />
-                            Thesis
-                          </p>
-                          <p className="text-sm text-foreground/90 italic">{edu.thesis}</p>
-                        </div>
-                      )}
-
-                      {edu.research && (
-                        <div className="mt-3">
-                          <p className="text-xs font-medium text-muted-foreground mb-2">Research Areas</p>
-                          <div className="flex flex-wrap gap-1.5">
-                            {edu.research.map((r) => (
-                              <span key={r} className="rounded-full bg-primary/10 text-primary text-xs px-2.5 py-1 font-medium">
-                                {r}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {edu.supervisors && (
-                        <div className="mt-3 pt-3 border-t border-border/50">
-                          <p className="text-xs font-medium text-muted-foreground mb-1.5">Supervisors</p>
-                          {edu.supervisors.map((s) => (
-                            <p key={s} className="text-sm text-foreground/90">{s}</p>
-                          ))}
-                        </div>
-                      )}
-                    </Card>
+                {edu.supervisors && (
+                  <div className="mt-3 pt-2.5 border-t border-border/50">
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground/70 font-semibold">
+                      Supervisors
+                    </p>
+                    <p className="text-xs text-foreground/85 mt-0.5">
+                      {edu.supervisors.join(' · ')}
+                    </p>
                   </div>
-                </Reveal>
-              );
-            })}
+                )}
+              </div>
+
+              {edu.research && (
+                <div className="mt-3.5 flex flex-wrap gap-1">
+                  {edu.research.map((r) => (
+                    <span
+                      key={r}
+                      className="text-[10px] px-2 py-0.5 rounded bg-white/[0.04] border border-border/60 text-muted-foreground"
+                    >
+                      {r}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {/* Subtle step indicator */}
+              <div className="mt-4 pt-2 border-t border-border/40 flex items-center justify-between text-[10px] text-muted-foreground/60">
+                <span>Step 0{i + 1}</span>
+                {i === education.length - 1 && (
+                  <span className="text-mint font-medium">In Progress</span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Bottom 2-column: Awards & Experience */}
+      <div className="grid md:grid-cols-2 gap-5 pt-2">
+        {/* Awards & Fellowships */}
+        <div className="rounded-2xl bg-black/25 border border-border/70 p-5 sm:p-6">
+          <div className="flex items-center gap-2.5 mb-5">
+            <div className="h-8 w-8 rounded-lg bg-warm/10 border border-warm/25 grid place-items-center">
+              <Award className="h-4 w-4 text-warm" />
+            </div>
+            <h3 className="font-display text-xl text-foreground">
+              Awards &amp; recognition
+            </h3>
           </div>
+
+          <ul className="divide-y divide-border/50">
+            {achievements.map((a) => (
+              <li key={a.title} className="py-3.5 first:pt-0 last:pb-0 flex gap-4 items-start">
+                <span className="w-16 shrink-0 text-xs font-semibold text-warm tabular-nums pt-0.5">
+                  {a.year.toString().includes('–')
+                    ? a.year.toString().split('–')[0].trim() + '–'
+                    : a.year}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground leading-snug">
+                    {a.title}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                    {a.description}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Experience & Research Positions */}
+        <div className="rounded-2xl bg-black/25 border border-border/70 p-5 sm:p-6">
+          <div className="flex items-center gap-2.5 mb-5">
+            <div className="h-8 w-8 rounded-lg bg-mint/10 border border-mint/25 grid place-items-center">
+              <Briefcase className="h-4 w-4 text-mint" />
+            </div>
+            <h3 className="font-display text-xl text-foreground">
+              Experience &amp; positions
+            </h3>
+          </div>
+
+          <ul className="divide-y divide-border/50">
+            {experience.map((exp) => (
+              <li key={exp.role} className="py-3.5 first:pt-0 last:pb-0 flex gap-4 items-start">
+                <span className="w-20 shrink-0 text-xs font-semibold text-mint tabular-nums pt-0.5">
+                  {exp.period.split(' ')[1] || exp.period}–{exp.end === 'Present' ? 'Now' : exp.end.split(' ')[1] || exp.end}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground leading-snug">
+                    {exp.role}
+                  </p>
+                  <p className="text-xs text-primary/90 mt-0.5">{exp.organization}</p>
+                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                    {exp.description}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
