@@ -55,13 +55,12 @@ export function Hero() {
           {/* Circular portrait with conic gradient ring */}
           <div className="gradient-ring shrink-0 shadow-2xl">
             <div className="h-32 w-32 sm:h-40 sm:w-40 rounded-full bg-card flex flex-col items-center justify-center overflow-hidden border-2 border-background">
-              {/* Replace with <img src="/photo.jpg" alt={profile.name} className="h-full w-full object-cover" /> when available */}
-              <span className="font-display text-4xl sm:text-5xl italic gradient-text select-none">
-                SR
-              </span>
-              <span className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground mt-1">
-                NIT Rourkela
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/photo.jpg"
+                alt={profile.name}
+                className="h-full w-full object-cover object-top"
+              />
             </div>
           </div>
 
